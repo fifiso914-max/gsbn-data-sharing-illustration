@@ -567,6 +567,10 @@
     max-width: none;
     width: 100%;
   }
+  #gsbn-uc1234g-setup-transfer-api .branch .node.whitelist-step.clickable {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   #gsbn-uc1234g-setup-transfer-api .branch .arrow.down {
     min-width: 0;
     min-height: 28px;
@@ -1461,7 +1465,7 @@
         kicker.className = "branch-kicker";
         kicker.textContent = kickerText;
         col.appendChild(kicker);
-        var first = node("GSBN Consent App to update Consent DA upload", "", popupKey);
+        var first = node("GSBN Consent App to update Consent DA payload", "", popupKey);
         first.classList.add("whitelist-step");
         col.appendChild(first);
         var down = document.createElement("div");
