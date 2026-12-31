@@ -567,6 +567,24 @@
     max-width: none;
     width: 100%;
   }
+  #gsbn-uc1234g-setup-transfer-api .branch .arrow.down {
+    min-width: 0;
+    min-height: 28px;
+    width: 24px;
+  }
+  #gsbn-uc1234g-setup-transfer-api .branch .arrow.down .line {
+    width: 2px;
+    height: 28px;
+  }
+  #gsbn-uc1234g-setup-transfer-api .branch .arrow.down .line::after {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -1px;
+    transform: translateX(-50%);
+    border-left-color: transparent;
+    border-top-color: var(--teal);
+  }
   #gsbn-uc1234g-setup-transfer-api .branch-kicker {
     font-size: 11px;
     font-weight: 700;
@@ -660,9 +678,10 @@
   }
   #gsbn-uc1234g-setup-transfer-api .node button.lbl {
     font: inherit;
-    color: inherit;
+    color: var(--accent);
     background: none;
     border: 0;
+    border-bottom: 1px dotted var(--accent);
     padding: 0;
   }
   #gsbn-uc1234g-setup-transfer-api .node.approve-yes b {
@@ -1434,17 +1453,23 @@
       var whitelistRow = document.createElement("div");
       whitelistRow.className = "branch-row";
 
-      function whitelistColumn(kickerText, firstText, secondText) {
+      function whitelistColumn(kickerText, popupKey, destText) {
         var col = document.createElement("div");
         col.className = "branch";
         var kicker = document.createElement("div");
         kicker.className = "branch-kicker";
         kicker.textContent = kickerText;
         col.appendChild(kicker);
-        var first = node(firstText, "");
+        var first = node("GSBN Consent App to update Consent DA upload", "", popupKey);
         first.classList.add("whitelist-step");
         col.appendChild(first);
-        var second = node(secondText, "");
+        var down = document.createElement("div");
+        down.className = "arrow down";
+        var line = document.createElement("div");
+        line.className = "line";
+        down.appendChild(line);
+        col.appendChild(down);
+        var second = node(destText, "");
         second.classList.add("whitelist-step");
         col.appendChild(second);
         return col;
@@ -1452,13 +1477,13 @@
 
       whitelistRow.appendChild(whitelistColumn(
         "IF yes",
-        "Mark Y on whitelistedByDataProvider on Consent DA payload",
-        "IQAX eBL UI to confirm customer setup successful"
+        "consentChannelWhitelistY",
+        "IQAX eBL UI to confirm to the customer that setup is successful"
       ));
       whitelistRow.appendChild(whitelistColumn(
         "IF no",
-        "Mark N on whitelistedByDataProvider on Consent DA payload",
-        "IQAX eBL UI to inform customer setup requires approval"
+        "consentChannelWhitelistN",
+        "IQAX eBL UI to inform the customer that setup requires approval"
       ));
       flow.appendChild(whitelistRow);
     } else if (kind === "dataRequest") {
@@ -1492,26 +1517,20 @@
       yesKicker.textContent = "IF yes";
       yes.appendChild(yesKicker);
       var channelApproval = usecase === "uc1" || usecase === "uc2";
-      var yesBox = document.createElement(channelApproval ? "button" : "div");
-      yesBox.className = "node hot approve-yes" + (channelApproval ? " clickable" : "");
-      if (channelApproval) {
-        yesBox.type = "button";
-        yesBox.setAttribute("data-popup", "dataRequestApprovedChannel");
-      }
+      var approvalPopup = channelApproval ? "dataRequestApprovedChannel" : "dataRequestApproved";
+      var yesBox = document.createElement("div");
+      yesBox.className = "node hot approve-yes clickable";
+      yesBox.setAttribute("data-popup", approvalPopup);
       var yesTitle = document.createElement("b");
       yesTitle.textContent = "Automatic approval";
       var yesSub = document.createElement("small");
-      if (channelApproval) {
-        yesSub.textContent = "Consent client to update yes on Data Request DA";
-      } else {
-        yesSub.appendChild(document.createTextNode("Consent client to update yes on "));
-        var daBtn = document.createElement("button");
-        daBtn.type = "button";
-        daBtn.className = "lbl clickable";
-        daBtn.setAttribute("data-popup", "dataRequestApproved");
-        daBtn.textContent = "Data Request DA";
-        yesSub.appendChild(daBtn);
-      }
+      yesSub.appendChild(document.createTextNode("Consent client to update yes on "));
+      var daBtn = document.createElement("button");
+      daBtn.type = "button";
+      daBtn.className = "lbl clickable";
+      daBtn.setAttribute("data-popup", approvalPopup);
+      daBtn.textContent = "Data Request DA";
+      yesSub.appendChild(daBtn);
       yesBox.appendChild(yesTitle);
       yesBox.appendChild(yesSub);
       yes.appendChild(yesBox);
@@ -1671,6 +1690,15 @@
     if (key === "consent" && usecase === "uc3") p = payloads.consentDirect;
     if (key === "consent" && usecase === "uc4") p = payloads.consentPlatform;
     if (key === "dataRequest" && (usecase === "uc1" || usecase === "uc2")) p = payloads.dataRequestChannel;
+    if (key === "consentChannelWhitelistY" || key === "consentChannelWhitelistN") {
+      var consentPayload = JSON.parse(payloads.consentChannel.body);
+      consentPayload.assetContent.ThirdPartyChannel.whitelistedByProvider = key === "consentChannelWhitelistY" ? "Y" : "N";
+      p = {
+        title: "consent DA payload",
+        kind: "payload",
+        body: JSON.stringify(consentPayload, null, 2)
+      };
+    }
     if (!p) return;
     lastTrigger = trigger || null;
     root.querySelector("#gsbn-uc1234g-dlg-title").textContent = p.title;
